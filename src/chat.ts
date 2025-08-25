@@ -5,6 +5,7 @@ import {AgentExecutor, createOpenAIToolsAgent} from "langchain/agents";
 import {tool} from "@langchain/core/tools";
 import {z} from "zod/v4";
 import {BufferMemory} from "langchain/memory";
+import {HumanMessage, SystemMessage} from "@langchain/core/messages";
 
 const OPENAI_API_KEY = "";
 
@@ -25,27 +26,27 @@ async function setupAgent() {
     });
 
     const chatPrompt = ChatPromptTemplate.fromMessages([
-        ["system", "You are a helpful assistant and a SQL expert. Your task is to answer user questions based on the available data. " +
-        "RULES: " +
-        "1. You MUST use the 'query_sql_database' tool for all data-related questions." +
-        "2. Always write out the SQL query in your thought process before calling the tool." +
-        "3. Only use read-only SELECT statements." +
-        "" +
-        "DATABASE SCHEMA:" +
-        "--" +
-        "-- Table: 'products'" +
-        "-- Columns: 'product_id' (INT), 'product_name' (TEXT), 'stock' (INT), 'price' (REAL)" +
-        "--" +
-        "-- Table: 'customers'" +
-        "-- Columns: 'customer_id' (INT), 'first_name' (TEXT), 'city' (TEXT)" +
-        "--" +
-        "`"],
-        ["human", "{input}"],
+        new SystemMessage("You are a helpful assistant and a SQL expert. Your task is to answer user questions based on the available data. " +
+            "RULES: " +
+            "1. You MUST use the 'query_sql_database' tool for all data-related questions." +
+            "2. Always write out the SQL query in your thought process before calling the tool." +
+            "3. Only use read-only SELECT statements." +
+            "" +
+            "DATABASE SCHEMA:" +
+            "--" +
+            "-- Table: 'products'" +
+            "-- Columns: 'product_id' (INT), 'product_name' (TEXT), 'stock' (INT), 'price' (REAL)" +
+            "--" +
+            "-- Table: 'customers'" +
+            "-- Columns: 'customer_id' (INT), 'first_name' (TEXT), 'city' (TEXT)" +
+            "--" +
+            "`"),
+        new HumanMessage("{input}"),
         new MessagesPlaceholder("agent_scratchpad"),
     ]);
 
     const dbQueryTool = tool(
-        async ({ query }) => {
+        async ({query}) => {
             return await executeReadOnlyQuery(query);
         },
         {

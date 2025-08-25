@@ -4,6 +4,7 @@ import {ChatOpenAI} from "@langchain/openai";
 import {AgentExecutor, createOpenAIToolsAgent} from "langchain/agents";
 import {tool} from "@langchain/core/tools";
 import {z} from "zod/v4";
+import {BufferMemory} from "langchain/memory";
 
 const OPENAI_API_KEY = "";
 
@@ -15,6 +16,12 @@ async function setupAgent() {
         temperature: 1,
         apiKey: OPENAI_API_KEY,
         disableStreaming: true
+    });
+
+    const memory = new BufferMemory({
+        memoryKey: "chat_history",
+        inputKey: "input",
+        outputKey: "output"
     });
 
     const chatPrompt = ChatPromptTemplate.fromMessages([
@@ -75,6 +82,7 @@ async function setupAgent() {
 
     agentExecutor = new AgentExecutor({
         agent: agent,
+        memory: memory,
         tools: [dbQueryTool],
     });
 }
